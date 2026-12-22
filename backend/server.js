@@ -4,28 +4,29 @@ const cors = require("cors");
 require("dotenv").config();
 
 const app = express();
+
 app.use(cors());
 app.use(express.json());
 
-const db = mysql.createConnection({
+// MySQL connection pool
+const db = mysql.createPool({
   host: process.env.DB_HOST,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0
 });
 
-function connectWithRetry() {
-  db.connect((err) => {
-    if (err) {
-      console.log("Retrying DB connection...");
-      setTimeout(connectWithRetry, 5000);
-    } else {
-      console.log("Connected to MySQL");
-    }
-  });
-}
-
-connectWithRetry();
+db.getConnection((err, connection) => {
+  if (err) {
+    console.error("MySQL connection error:", err.message);
+  } else {
+    console.log("Connected to MySQL successfully");
+    connection.release();
+  }
+});
 
 app.get("/", (req, res) => {
   res.send("Backend Running 🚀");
@@ -35,31 +36,37 @@ app.get("/health", (req, res) => {
   res.send("Backend Healthy ✅");
 });
 
+// Get Employees
 app.get("/employees", (req, res) => {
   db.query("SELECT * FROM employees", (err, result) => {
     if (err) {
-      res.status(500).send(err);
-    } else {
-      res.json(result);
+      console.error("Get employees error:", err.message);
+      return res.status(500).json({ error: "Unable to retrieve employees" });
     }
+    res.json(result);
   });
 });
 
 // Add Employee
 app.post("/employees", (req, res) => {
   const { name, email, department, role, status } = req.body;
+
   const sql =
     "INSERT INTO employees (name, email, department, role, status) VALUES (?, ?, ?, ?, ?)";
 
   db.query(sql, [name, email, department, role, status], (err, result) => {
-    if (err) return res.status(500).send(err);
-    res.send("Employee Added");
+    if (err) {
+      console.error("Add employee error:", err.message);
+      return res.status(500).json({ error: "Unable to add employee" });
+    }
+    res.json({ message: "Employee Added", id: result.insertId });
   });
 });
 
 // Update Employee
 app.put("/employees/:id", (req, res) => {
   const { name, email, department, role, status } = req.body;
+
   const sql =
     "UPDATE employees SET name=?, email=?, department=?, role=?, status=? WHERE id=?";
 
@@ -67,20 +74,29 @@ app.put("/employees/:id", (req, res) => {
     sql,
     [name, email, department, role, status, req.params.id],
     (err, result) => {
-      if (err) return res.status(500).send(err);
-      res.send("Employee Updated");
+      if (err) {
+        console.error("Update employee error:", err.message);
+        return res.status(500).json({ error: "Unable to update employee" });
+      }
+      res.json({ message: "Employee Updated" });
     }
   );
 });
 
 // Delete Employee
 app.delete("/employees/:id", (req, res) => {
-  db.query("DELETE FROM employees WHERE id=?", [req.params.id], (err) => {
-    if (err) return res.status(500).send(err);
-    res.send("Employee Deleted");
-  });
+  db.query(
+    "DELETE FROM employees WHERE id=?",
+    [req.params.id],
+    (err, result) => {
+      if (err) {
+        console.error("Delete employee error:", err.message);
+        return res.status(500).json({ error: "Unable to delete employee" });
+      }
+      res.json({ message: "Employee Deleted" });
+    }
+  );
 });
-
 
 app.listen(5000, () => {
   console.log("Server running on port 5000");
