@@ -1,11 +1,10 @@
-version: "3.9"
-
 services:
   frontend:
     build: ./frontend
     container_name: frontend-container
+    restart: unless-stopped
     ports:
-      - "3000:80"
+      - "80:80"
     depends_on:
       backend:
         condition: service_healthy
@@ -15,6 +14,7 @@ services:
   backend:
     build: ./backend
     container_name: backend-container
+    restart: unless-stopped
     ports:
       - "5000:5000"
     env_file:
@@ -28,21 +28,20 @@ services:
   db:
     image: mysql:8.0
     container_name: mysql-container
-    restart: always
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Database password is missing}
       MYSQL_DATABASE: devopsdb
-    ports:
-      - "3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     networks:
       - app-network
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 30s
+      interval: 10s
       timeout: 10s
-      retries: 5
+      retries: 10
 
 volumes:
   mysql-data:

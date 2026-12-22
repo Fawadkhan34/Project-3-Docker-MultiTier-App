@@ -5,14 +5,14 @@ function App() {
   const [employees, setEmployees] = useState([]);
 
   useEffect(() => {
-    fetch("http://13.53.43.67:5000/employees")
+    fetch(`${process.env.REACT_APP_API_URL}/employees`)
       .then((res) => res.json())
       .then((data) => setEmployees(data))
       .catch((err) => console.error(err));
   }, []);
 
   const deleteEmployee = (id) => {
-    fetch(`http://13.53.43.67:5000/employees/${id}`, {
+    fetch(`${process.env.REACT_APP_API_URL}/employees/${id}`, {
       method: "DELETE",
     })
       .then(() => {
@@ -30,7 +30,7 @@ function App() {
     status: "Active",
   };
 
-  fetch("http://13.53.43.67:5000/employees", {
+  fetch(`${process.env.REACT_APP_API_URL}/employees`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
