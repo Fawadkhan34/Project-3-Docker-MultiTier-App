@@ -1,0 +1,41 @@
+---
+- name: DevOps Server Automation
+  hosts: localhost
+  connection: local
+  become: yes
+
+  tasks:
+    - name: Update package cache
+      apt:
+        update_cache: yes
+
+    - name: Ensure Docker is installed
+      apt:
+        name: docker.io
+        state: present
+
+    - name: Ensure Docker service is running
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Check Kubernetes node
+      command: kubectl get nodes
+      become: no
+      register: kubernetes_status
+      changed_when: false
+
+    - name: Display Kubernetes status
+      debug:
+        var: kubernetes_status.stdout
+
+    - name: Check Jenkins service
+      command: systemctl is-active jenkins
+      register: jenkins_status
+      changed_when: false
+      failed_when: false
+
+    - name: Display Jenkins status
+      debug:
+        var: jenkins_status.stdout

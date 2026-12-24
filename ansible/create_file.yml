@@ -1,0 +1,18 @@
+---
+- name: Create a file with Ansible
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Create DevOps demo file
+      ansible.builtin.copy:
+        dest: /tmp/devops-demo.txt
+        content: |
+          DevOps Semester Project
+          Student: Fawad Shaukat
+          Roll Number: FA23-BCS-163
+          Created and managed by Ansible
+        mode: "0644"
+    - name: Display created file path
+      ansible.builtin.debug:
+        msg: "File created successfully at /tmp/devops-demo.txt"
