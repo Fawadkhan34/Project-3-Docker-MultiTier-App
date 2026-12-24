@@ -72,9 +72,9 @@ resource "aws_security_group" "devops_demo" {
 }
 
 resource "aws_instance" "devops_demo" {
-  ami                    = data.aws_ami.ubuntu.id
-  instance_type          = var.instance_type
-  vpc_security_group_ids = [aws_security_group.devops_demo.id]
+  ami                         = data.aws_ami.ubuntu.id
+  instance_type               = var.instance_type
+  vpc_security_group_ids      = [aws_security_group.devops_demo.id]
   key_name                    = var.key_name
   associate_public_ip_address = true
   ebs_optimized               = true
