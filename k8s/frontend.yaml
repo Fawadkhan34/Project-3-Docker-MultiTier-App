@@ -13,11 +13,21 @@ spec:
         app: frontend
     spec:
       containers:
-        - name: frontend
-          image: project-3-docker-multitier-app-frontend:latest
-          imagePullPolicy: Never
-          ports:
-            - containerPort: 80
+      - name: frontend
+        image: project-3-docker-multitier-app-frontend:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+            ephemeral-storage: 64Mi
+          limits:
+            cpu: 250m
+            memory: 256Mi
+            ephemeral-storage: 256Mi
+      automountServiceAccountToken: false
 ---
 apiVersion: v1
 kind: Service
@@ -28,6 +38,6 @@ spec:
   selector:
     app: frontend
   ports:
-    - port: 80
-      targetPort: 80
-      nodePort: 30080
+  - port: 80
+    targetPort: 80
+    nodePort: 30080

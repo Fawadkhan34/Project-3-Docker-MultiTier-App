@@ -66,11 +66,13 @@ function App() {
   };
 
   const deleteEmployee = (id) => {
+    const safeId = Number(id);
+    if (!Number.isInteger(safeId) || safeId <= 0) return;
     if (!window.confirm("Are you sure you want to delete this employee?")) {
       return;
     }
 
-    fetch(`${API}/employees/${id}`, {
+    fetch(`${API}/employees/${encodeURIComponent(safeId)}`, {
       method: "DELETE",
     })
       .then((res) => {

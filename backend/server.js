@@ -5,7 +5,9 @@ require("dotenv").config();
 
 const app = express();
 
-app.use(cors());
+app.disable("x-powered-by");
+const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost,http://localhost:30080").split(",");
+app.use(cors({ origin: allowedOrigins, methods: ["GET", "POST", "PUT", "DELETE"] }));
 app.use(express.json());
 
 // MySQL connection pool

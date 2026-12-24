@@ -13,23 +13,35 @@ spec:
         app: backend
     spec:
       containers:
-        - name: backend
-          image: project-3-docker-multitier-app-backend:latest
-          imagePullPolicy: Never
-          ports:
-            - containerPort: 5000
-          env:
-            - name: DB_HOST
-              value: mysql
-            - name: DB_USER
-              value: root
-            - name: DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: mysql-secret
-                  key: password
-            - name: DB_NAME
-              value: devopsdb
+      - name: backend
+        image: project-3-docker-multitier-app-backend:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 5000
+        env:
+        - name: DB_HOST
+          value: mysql
+        - name: DB_USER
+          value: root
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: password
+        - name: DB_NAME
+          value: devopsdb
+        - name: CORS_ORIGIN
+          value: http://16.178.58.241,http://16.178.58.241:30080,http://localhost,http://localhost:30080
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+            ephemeral-storage: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+            ephemeral-storage: 512Mi
+      automountServiceAccountToken: false
 ---
 apiVersion: v1
 kind: Service
@@ -39,5 +51,5 @@ spec:
   selector:
     app: backend
   ports:
-    - port: 5000
-      targetPort: 5000
+  - port: 5000
+    targetPort: 5000

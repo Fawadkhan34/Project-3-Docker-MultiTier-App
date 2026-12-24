@@ -19,6 +19,8 @@ services:
       - "5000:5000"
     env_file:
       - ./backend/.env
+    environment:
+      - CORS_ORIGIN=${CORS_ORIGIN:-http://16.178.58.241,http://16.178.58.241:30080,http://localhost,http://localhost:30080}
     depends_on:
       db:
         condition: service_healthy

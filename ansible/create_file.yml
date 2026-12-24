@@ -12,7 +12,7 @@
           Student: Fawad Shaukat
           Roll Number: FA23-BCS-163
           Created and managed by Ansible
-        mode: "0644"
+        mode: "0600"
     - name: Display created file path
       ansible.builtin.debug:
         msg: "File created successfully at /tmp/devops-demo.txt"
