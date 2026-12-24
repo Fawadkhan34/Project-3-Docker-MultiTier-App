@@ -29,7 +29,6 @@ DB_PASSWORD=$DB_PASS
 DB_NAME=devopsdb
 EOFENV
 
-                        printf 'REACT_APP_API_URL=http://3.104.66.22:5000\\n' > frontend/.env
                     '''
                 }
             }

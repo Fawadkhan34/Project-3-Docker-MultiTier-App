@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 function App() {
-  const API = process.env.REACT_APP_API_URL;
+  const API = process.env.REACT_APP_API_URL || `http://${window.location.hostname}:5000`;
 
   const [employees, setEmployees] = useState([]);
   const [showForm, setShowForm] = useState(false);
