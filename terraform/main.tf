@@ -36,16 +36,31 @@ resource "aws_security_group" "devops_demo" {
     cidr_blocks = [var.allowed_ssh_cidr]
   }
   ingress {
-    description = "HTTP for demo application"
+    description = "HTTP from my IP only"
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = [var.allowed_ssh_cidr]
+  }
+  egress {
+    description = "HTTPS for package downloads"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  egress {
+    description = "HTTP for package downloads"
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    description = "DNS"
+    from_port   = 53
+    to_port     = 53
+    protocol    = "udp"
     cidr_blocks = ["0.0.0.0/0"]
   }
   tags = {
@@ -60,8 +75,23 @@ resource "aws_instance" "devops_demo" {
   ami                    = data.aws_ami.ubuntu.id
   instance_type          = var.instance_type
   vpc_security_group_ids = [aws_security_group.devops_demo.id]
-  key_name               = var.key_name
-  user_data              = <<-EOF
+  key_name                    = var.key_name
+  associate_public_ip_address = true
+  ebs_optimized               = true
+  monitoring                  = true
+
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
+
+  root_block_device {
+    encrypted   = true
+    volume_type = "gp3"
+    volume_size = 8
+  }
+
+  user_data = <<-EOF
     #!/bin/bash
     apt-get update -y
     apt-get install -y docker.io git curl

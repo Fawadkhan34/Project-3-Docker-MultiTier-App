@@ -4,9 +4,9 @@ WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm install
+RUN npm ci --omit=dev
 
-COPY . .
+COPY server.js ./
 
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 

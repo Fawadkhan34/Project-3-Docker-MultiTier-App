@@ -1,4 +1,15 @@
 node_modules
+build
+.env
+.env.*
+*.backup
+**/*.backup
+npm-debug.log
 .git
 .gitignore
-npm-debug.log
+Dockerfile
+.dockerignore
+tests
+test-results
+playwright.config.js
+README.md
