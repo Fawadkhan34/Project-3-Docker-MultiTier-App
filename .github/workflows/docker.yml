@@ -1,26 +1,24 @@
-name: Docker CI Pipeline
-
+name: CI — Build and Security Scan
 on:
   push:
-    branches:
-      - main
-
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  docker:
+  build-and-scan:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v3
-
-      - name: Build Frontend Image
-        run: docker build -t frontend ./frontend
-
-      - name: Build Backend Image
-        run: docker build -t backend ./backend
-
-      - name: Scan Backend Image
-        uses: aquasecurity/trivy-action@master
-        with:
-          image-ref: backend
-          severity: HIGH,CRITICAL
+      - uses: actions/checkout@v4
+      - name: Build frontend image
+        run: docker build -t employee-frontend:${{ github.sha }} ./frontend
+      - name: Build backend image
+        run: docker build -t employee-backend:${{ github.sha }} ./backend
+      - name: Scan frontend with Trivy
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 employee-frontend:${{ github.sha }}
+      - name: Scan backend with Trivy
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 employee-backend:${{ github.sha }}
